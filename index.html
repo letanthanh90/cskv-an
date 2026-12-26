@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123b32">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CSKV Án">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<title>CSKV – Quản lý thời hạn chấp hành án</title>
+<style>
+:root{--g:#123b32;--bg:#f2f6f4;--muted:#65736d;--line:#dbe5df;--red:#a52b2b;--amber:#8a5a00}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#18231f}
+header{background:var(--g);color:#fff;padding:22px 18px 16px;border-radius:0 0 20px 20px}
+header small{opacity:.8;font-weight:700;letter-spacing:.08em}h1{font-size:21px;margin:7px 0 4px}header p{font-size:12px;margin:0;opacity:.85}
+nav{display:flex;gap:7px;overflow:auto;padding:12px 12px 4px;max-width:760px;margin:auto}
+nav button{white-space:nowrap;width:auto;margin:0;padding:10px 13px;background:#e4ece8;color:var(--g);font-size:13px}
+nav button.active{background:var(--g);color:white}
+main{max-width:760px;margin:auto;padding:10px 13px 36px}
+.panel{display:none}.panel.active{display:block}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;margin:0 0 12px;box-shadow:0 3px 12px #183c3010}
+h2{font-size:16px;margin:0 0 13px}h3{font-size:14px;margin:14px 0 8px}
+label{display:block;color:var(--muted);font-size:12px;font-weight:650;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd8d1;border-radius:10px;background:white;font:16px inherit;color:#18231f}
+input,select{font-size:16px}textarea{min-height:65px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button{border:0;border-radius:11px;background:var(--g);color:white;padding:12px 14px;font-size:14px;font-weight:700;width:100%;margin-top:9px}
+button.light{background:#e7efeb;color:var(--g)}button.danger{background:#f8e8e8;color:#8b2222}button.small{width:auto;padding:7px 10px;font-size:12px;margin:0}
+.out{display:none;background:#f0f6f2;border-radius:12px;padding:13px;margin-top:12px}.out.show{display:block}
+.metric{padding:9px 0;border-bottom:1px solid var(--line)}.metric:last-child{border:0}
+.metric span{display:block;color:var(--muted);font-size:11px;font-weight:700}.metric strong{display:block;color:var(--g);font-size:20px;margin-top:4px}
+.muted{color:var(--muted);font-size:12px;line-height:1.5}.warning{color:var(--amber);background:#fff6df;border-radius:10px;padding:10px;font-size:12px;line-height:1.5}
+.listitem{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}.listitem strong{display:block}.listitem .sub{font-size:12px;color:var(--muted);margin-top:4px}
+.pill{display:inline-block;padding:4px 8px;border-radius:20px;font-size:11px;font-weight:700;background:#e5f1e9;color:#17603e}.pill.warn{background:#fff1d4;color:#865700}.pill.late{background:#f9e3e3;color:#9b2525}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:10px 20px}
+@media(max-width:390px){.grid3{grid-template-columns:1fr 1fr}.grid{gap:8px}}
+@media print{header,nav,.no-print,footer{display:none!important}body{background:white}.panel{display:none!important}#printArea{display:block!important}.card{box-shadow:none;border:0}}
+</style>
+</head>
+<body>
+<header><small>CÔNG CỤ HỖ TRỢ NGHIỆP VỤ CSKV</small><h1>Quản lý thời hạn chấp hành án</h1><p>Án tù · Án treo · Cải tạo không giam giữ · Tái hòa nhập cộng đồng</p></header>
+<nav class="no-print">
+<button class="active" data-tab="calc">Tính thời hạn</button><button data-tab="reduce">Giảm án</button><button data-tab="manage">Theo dõi hồ sơ</button><button data-tab="export">Xuất báo cáo</button>
+</nav>
+<main>
+<section id="calc" class="panel active">
+<div class="card">
+<h2>1. Chọn loại thời hạn cần tính</h2>
+<label>Loại hình phạt / thời hạn</label><select id="kind">
+<option value="prison">Án phạt tù có thời hạn</option><option value="suspended">Án treo (thời gian thử thách)</option><option value="noncustodial">Cải tạo không giam giữ</option><option value="postrelease">Thời hạn quản lý / giúp đỡ sau chấp hành án</option>
+</select>
+<div class="grid"><div><label>Ngày bắt đầu tính</label><input type="date" id="cStart"></div><div><label>Tính đến ngày</label><input type="date" id="cAsOf"></div></div>
+<h3>Thời hạn ban đầu</h3><div class="grid3"><div><label>Năm</label><input type="number" min="0" id="cYears" value="4"></div><div><label>Tháng</label><input type="number" min="0" id="cMonths" value="0"></div><div><label>Ngày</label><input type="number" min="0" id="cDays" value="0"></div></div>
+<button id="doCalc">TÍNH THỜI HẠN</button><div id="calcOut" class="out"></div>
+<p class="muted">Kết quả là phép tính lịch hỗ trợ. Ngày bắt đầu và cách tính thời hạn phải căn cứ đúng bản án, quyết định và quy định áp dụng cho từng loại hình phạt.</p>
+</div>
+</section>
+<section id="reduce" class="panel">
+<div class="card">
+<h2>2. Tính thời hạn sau khi được giảm</h2>
+<label>Ngày bắt đầu chấp hành</label><input type="date" id="rStart">
+<h3>Thời hạn ban đầu</h3><div class="grid3"><div><label>Năm</label><input type="number" id="rY" min="0" value="5"></div><div><label>Tháng</label><input type="number" id="rM" min="0" value="0"></div><div><label>Ngày</label><input type="number" id="rD" min="0" value="0"></div></div>
+<h3>Tổng thời gian được giảm</h3><div class="grid3"><div><label>Năm</label><input type="number" id="gY" min="0" value="0"></div><div><label>Tháng</label><input type="number" id="gM" min="0" value="6"></div><div><label>Ngày</label><input type="number" id="gD" min="0" value="0"></div></div>
+<label>Tính đến ngày</label><input type="date" id="rAsOf">
+<button id="doReduce">TÍNH SAU KHI GIẢM ÁN</button><div id="reduceOut" class="out"></div>
+<p class="warning">Chỉ nhập tổng thời gian giảm đã được cơ quan có thẩm quyền quyết định. Công cụ không tự xác định điều kiện, mức giảm, thời điểm được xét giảm hoặc điều kiện tha tù.</p>
+</div>
+</section>
+<section id="manage" class="panel">
+<div class="card">
+<h2>3. Theo dõi người chấp hành xong án phạt tù</h2>
+<p class="muted">Lưu cục bộ trên thiết bị này. Khuyến nghị chỉ dùng mã hồ sơ/mã nội bộ; không lưu số định danh, địa chỉ chi tiết hoặc dữ liệu nhạy cảm.</p>
+<label>Mã hồ sơ (không nhập CCCD)</label><input id="pCode" placeholder="Ví dụ: HS-001">
+<label>Loại hồ sơ</label><select id="pType"><option>Chấp hành xong án phạt tù</option><option>Tha tù trước thời hạn có điều kiện</option><option>Án treo</option><option>Cải tạo không giam giữ</option><option>Khác</option></select>
+<div class="grid"><div><label>Ngày bắt đầu quản lý / giúp đỡ</label><input type="date" id="pStart"></div><div><label>Ngày kết thúc dự kiến</label><input type="date" id="pEnd"></div></div>
+<div class="grid"><div><label>Nhắc trước (ngày)</label><input type="number" id="pAlert" min="0" value="30"></div><div><label>Ghi chú ngắn</label><input id="pNote" placeholder="Không ghi dữ liệu nhạy cảm"></div></div>
+<button id="addPerson">LƯU HỒ SƠ TRÊN THIẾT BỊ</button>
+</div>
+<div class="card"><div class="row"><h2 style="margin:0">Danh sách theo dõi</h2><span class="pill" id="count">0 hồ sơ</span></div><div id="peopleList"></div><button class="light" id="exportCSV">XUẤT DANH SÁCH CSV</button><button class="danger" id="clearAll">XÓA TOÀN BỘ DỮ LIỆU TRÊN THIẾT BỊ</button></div>
+</section>
+<section id="export" class="panel">
+<div class="card">
+<h2>4. Xuất phiếu kết quả / bảng tính</h2>
+<p class="muted">Phiếu kết quả dùng chức năng in của iPhone (có thể chọn lưu PDF). Bảng theo dõi xuất CSV, mở được bằng Excel hoặc Numbers.</p>
+<button id="printLast">IN / LƯU PDF KẾT QUẢ TÍNH GẦN NHẤT</button>
+<button class="light" id="csvAll">XUẤT BẢNG THEO DÕI CSV</button>
+<div id="printArea" style="display:none"></div>
+</div>
+</section>
+</main><footer>CSKV – Bản 2.0 · Xử lý dữ liệu cục bộ trên thiết bị</footer>
+<script>
+const $=id=>document.getElementById(id);
+const today=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+$('cAsOf').value=today();$('rAsOf').value=today();
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));});
+function date(s){if(!s)throw Error('Vui lòng nhập đầy đủ ngày.');let [y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d))}
+function addMonths(a,n){let x=new Date(Date.UTC(a.getUTCFullYear(),a.getUTCMonth()+n,1));let last=new Date(Date.UTC(x.getUTCFullYear(),x.getUTCMonth()+1,0)).getUTCDate();return new Date(Date.UTC(x.getUTCFullYear(),x.getUTCMonth(),Math.min(a.getUTCDate(),last)))}
+function addDuration(a,y,m,d){let x=addMonths(a,y*12+m);x.setUTCDate(x.getUTCDate()+d);return x}
+function diff(a,b){let n=(b.getUTCFullYear()-a.getUTCFullYear())*12+b.getUTCMonth()-a.getUTCMonth(),x=addMonths(a,n);if(x>b){n--;x=addMonths(a,n)}let days=Math.round((b-x)/86400000);return {y:Math.floor(n/12),m:n%12,d:days}}
+function fmt(a){return `${String(a.getUTCDate()).padStart(2,'0')}/${String(a.getUTCMonth()+1).padStart(2,'0')}/${a.getUTCFullYear()}`}
+function dur(x){return `${x.y} năm ${x.m} tháng ${x.d} ngày`}
+function safeNum(id){let n=Number($(id).value||0);if(!Number.isInteger(n)||n<0)throw Error('Thời hạn phải là số nguyên không âm.');return n}
+let lastResult='';
+function resultBox(el,html,plain){$(el).innerHTML=html;$(el).classList.add('show');lastResult=plain}
+function calcGeneric(){
+try{let s=date($('cStart').value),e=date($('cAsOf').value);if(e<s)throw Error('Ngày tính không được trước ngày bắt đầu.');let y=safeNum('cYears'),m=safeNum('cMonths'),d=safeNum('cDays');if(y*12+m+d===0)throw Error('Thời hạn phải lớn hơn 0.');
+let end=addDuration(s,y,m,d),elapsed=diff(s,e),done=e>=end,remain=done?{y:0,m:0,d:0}:diff(e,end),kind=$('kind').selectedOptions[0].text;
+let plain=`PHIẾU TÍNH THỜI HẠN\nLoại: ${kind}\nNgày bắt đầu: ${fmt(s)}\nTính đến: ${fmt(e)}\nThời hạn: ${y} năm ${m} tháng ${d} ngày\nĐã qua: ${dur(elapsed)}\nCòn lại: ${dur(remain)}\nNgày kết thúc dự kiến: ${fmt(end)}`;
+resultBox('calcOut',`<span class="pill ${done?'':'warn'}">${done?'ĐÃ ĐẾN / QUA NGÀY KẾT THÚC':'ĐANG TRONG THỜI HẠN'}</span><div class="metric"><span>ĐÃ QUA</span><strong>${dur(elapsed)}</strong></div><div class="metric"><span>CÒN LẠI</span><strong>${dur(remain)}</strong></div><div class="metric"><span>NGÀY KẾT THÚC DỰ KIẾN</span><strong>${fmt(end)}</strong></div>`,plain);
+}catch(e){alert(e.message)}}
+$('doCalc').onclick=calcGeneric;
+function calcReduction(){try{
+let s=date($('rStart').value),e=date($('rAsOf').value);if(e<s)throw Error('Ngày tính không được trước ngày bắt đầu.');
+let y=safeNum('rY'),m=safeNum('rM'),d=safeNum('rD'),gy=safeNum('gY'),gm=safeNum('gM'),gd=safeNum('gD');
+let original=addDuration(s,y,m,d),reduced=addDuration(s,y-gy,m-gm,d-gd);
+if(reduced<s||gy*12+gm+(gd/30)>y*12+m+(d/30))throw Error('Thời gian giảm không được lớn hơn thời hạn ban đầu.');
+let elapsed=diff(s,e),remain=e>=reduced?{y:0,m:0,d:0}:diff(e,reduced);
+let plain=`PHIẾU TÍNH THỜI HẠN SAU GIẢM\nNgày bắt đầu: ${fmt(s)}\nThời hạn ban đầu: ${y} năm ${m} tháng ${d} ngày\nTổng giảm: ${gy} năm ${gm} tháng ${gd} ngày\nNgày kết thúc dự kiến sau giảm: ${fmt(reduced)}\nTính đến: ${fmt(e)}\nĐã qua: ${dur(elapsed)}\nCòn lại: ${dur(remain)}`;
+resultBox('reduceOut',`<div class="metric"><span>NGÀY KẾT THÚC BAN ĐẦU</span><strong>${fmt(original)}</strong></div><div class="metric"><span>NGÀY KẾT THÚC DỰ KIẾN SAU GIẢM</span><strong>${fmt(reduced)}</strong></div><div class="metric"><span>ĐÃ QUA</span><strong>${dur(elapsed)}</strong></div><div class="metric"><span>CÒN LẠI SAU GIẢM</span><strong>${dur(remain)}</strong></div>`,plain);
+}catch(e){alert(e.message)}}
+$('doReduce').onclick=calcReduction;
+const KEY='cskv_cases_v2';
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+function save(a){localStorage.setItem(KEY,JSON.stringify(a));render()}
+function render(){let a=load();$('count').textContent=a.length+' hồ sơ';$('peopleList').innerHTML=a.length?a.map((p,i)=>{let left=Math.ceil((date(p.end)-date(today()))/86400000),status=left<0?'<span class="pill late">Quá hạn</span>':left<=Number(p.alert)?'<span class="pill warn">Sắp hết hạn</span>':'<span class="pill">Còn thời hạn</span>';return `<div class="listitem"><div class="row"><strong>${esc(p.code)}</strong>${status}</div><div class="sub">${esc(p.type)} · Kết thúc: ${p.end.split('-').reverse().join('/')}</div><div class="sub">${left<0?'Đã quá hạn '+Math.abs(left)+' ngày':'Còn '+left+' ngày'}${p.note?' · '+esc(p.note):''}</div><button class="small danger" onclick="removeCase(${i})">Xóa</button></div>`}).join(''):'<p class="muted">Chưa có hồ sơ nào được lưu.</p>'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+window.removeCase=i=>{if(confirm('Xóa hồ sơ này khỏi thiết bị?')){let a=load();a.splice(i,1);save(a)}};
+$('addPerson').onclick=()=>{try{let code=$('pCode').value.trim(),start=$('pStart').value,end=$('pEnd').value,alertDays=safeNum('pAlert');if(!code||!start||!end)throw Error('Nhập mã hồ sơ và đủ ngày.');if(end<start)throw Error('Ngày kết thúc phải sau ngày bắt đầu.');let a=load();a.push({code,type:$('pType').value,start,end,alert:alertDays,note:$('pNote').value.trim()});save(a);$('pCode').value='';$('pNote').value='';alert('Đã lưu trên thiết bị này.')}catch(e){alert(e.message)}};
+function csv(){let a=load(),rows=[['Ma ho so','Loai ho so','Ngay bat dau','Ngay ket thuc du kien','Nhac truoc (ngay)','Ghi chu'],...a.map(p=>[p.code,p.type,p.start,p.end,p.alert,p.note])];let csvText='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');let blob=new Blob([csvText],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='CSKV_danh_sach_theo_doi.csv';link.click();URL.revokeObjectURL(url)}
+$('exportCSV').onclick=csv;$('csvAll').onclick=csv;$('clearAll').onclick=()=>{if(confirm('Xóa tất cả hồ sơ đã lưu trên thiết bị này?')){localStorage.removeItem(KEY);render()}};
+$('printLast').onclick=()=>{if(!lastResult){alert('Hãy tính kết quả trước.');return}let area=$('printArea');area.innerHTML='<h2>CSKV – PHIẾU KẾT QUẢ TÍNH THỜI HẠN</h2><pre style="white-space:pre-wrap;font:14px Arial">'+esc(lastResult)+'</pre><p style="margin-top:40px">Ngày lập: '+fmt(date(today()))+'</p><p style="margin-top:50px">Người lập: ....................................</p>';area.style.display='block';window.print();setTimeout(()=>area.style.display='none',500)};
+render();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
